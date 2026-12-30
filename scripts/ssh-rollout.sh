@@ -56,7 +56,9 @@ trap 'exit 1' HUP INT TERM
 # Replace only rollout-managed entries; leave all other runtime settings alone.
 awk '!/^NINEROUTER_IMAGE=.* # managed by 9router CD[[:space:]]*$/' .env > "$state"
 printf 'NINEROUTER_IMAGE=%s # managed by 9router CD\n' "$image" >> "$state"
-compose up -d --no-recreate headroom
+if compose config --services | grep -qx headroom; then
+  compose up -d --no-recreate headroom
+fi
 changed=true
 compose up -d --no-deps --pull never 9router
 healthy
